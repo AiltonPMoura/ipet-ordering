@@ -1,11 +1,8 @@
 package br.com.ipet.ordering.application.schedule.appointment.management;
 
-import br.com.ipet.ordering.application.commons.NameInput;
-import br.com.ipet.ordering.application.schedule.ScheduleInput;
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.LockedDate;
-import br.com.ipet.ordering.domain.model.schedule.ScheduleName;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleNotFoundException;
 import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedule;
@@ -34,13 +31,12 @@ public class AppointmentScheduleApplicationService {
     private final AppointmentScheduleRegistrationService appointmentScheduleRegistrationService;
     private final AppointmentSchedules appointmentSchedules;
 
-    public UUID create(ScheduleInput input) {
+    public UUID create(AppointmentScheduleInput input, UUID companyId) {
         requiresNonNull("input", input);
 
         var appointmentSchedule = appointmentScheduleRegistrationService.register(
-                new CompanyId(input.companyId()),
-                new ScheduleName(input.name()),
-                ServiceCategory.valueOf(input.category())
+                new CompanyId(companyId),
+                ServiceCategory.valueOf(input.appointmentCategory().name())
         );
 
         appointmentSchedules.add(appointmentSchedule);
@@ -48,21 +44,22 @@ public class AppointmentScheduleApplicationService {
         return appointmentSchedule.id().value();
     }
 
-    public void changeName(UUID scheduleId, UUID companyId, NameInput name) {
-        requiresNonNull("name", name);
+    public void addLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
+        requiresNonNull("dates", dates);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
-        appointmentSchedule.changeName(new ScheduleName(name.getName()), new CompanyId(companyId));
+        var lockedDates = this.buildLockedDates(dates);
+        appointmentSchedule.addLockedDates(lockedDates, new CompanyId(companyId));
 
         appointmentSchedules.add(appointmentSchedule);
     }
 
-    public void changeLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
+    public void removeLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
         requiresNonNull("dates", dates);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
-        var lockedDates = dates.stream().map(LockedDate::new).collect(Collectors.toSet());
-        appointmentSchedule.changeLockedDates(lockedDates, new CompanyId(companyId));
+        var lockedDates = this.buildLockedDates(dates);
+        appointmentSchedule.removeLockedDates(lockedDates, new CompanyId(companyId));
 
         appointmentSchedules.add(appointmentSchedule);
     }
@@ -131,6 +128,12 @@ public class AppointmentScheduleApplicationService {
 
         return appointmentSchedules.ofId(new ScheduleId(scheduleId))
                 .orElseThrow(() -> new ScheduleNotFoundException("Schedule not found"));
+    }
+
+    private Set<LockedDate> buildLockedDates(Set<LocalDate> dates) {
+        return dates.stream()
+                .map(LockedDate::new)
+                .collect(Collectors.toSet());
     }
 
 }

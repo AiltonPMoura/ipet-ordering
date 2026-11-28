@@ -27,7 +27,6 @@ public class AppointmentSchedulePersistenceMapper {
         appointmentSchedulePersistence.setId(appointmentSchedule.id().value());
         appointmentSchedulePersistence.setCompany(companyPersistenceRepository.getReferenceById(appointmentSchedule.companyId().value()));
         appointmentSchedulePersistence.setServiceCategory(appointmentSchedule.serviceCategory().name());
-        appointmentSchedulePersistence.setName(appointmentSchedule.name().value());
         appointmentSchedulePersistence.setStatus(appointmentSchedule.status().name());
         appointmentSchedulePersistence.setServiceCategory(appointmentSchedule.serviceCategory().name());
         appointmentSchedulePersistence.setWorkDays(this.mergeWorkDays(appointmentSchedulePersistence, appointmentSchedule));

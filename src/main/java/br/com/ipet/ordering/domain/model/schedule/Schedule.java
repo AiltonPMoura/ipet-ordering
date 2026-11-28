@@ -19,28 +19,21 @@ import static br.com.ipet.ordering.domain.model.FieldValidator.requireDateIsAfte
 public abstract class Schedule extends AbstractEventSourceEntity {
     private ScheduleId id;
     private CompanyId companyId;
-    private ScheduleName name;
     private ServiceCategory serviceCategory;
     private ScheduleStatus status;
     private Set<LockedDate> lockedDates;
     private OffsetDateTime createdAt;
 
     protected Schedule(ScheduleId id, CompanyId companyId,
-                       ScheduleName name, ServiceCategory serviceCategory,
+                       ServiceCategory serviceCategory,
                        ScheduleStatus status, Set<LockedDate> lockedDates,
                        OffsetDateTime createdAt) {
         this.setId(id);
         this.setCompanyId(companyId);
-        this.setName(name);
         this.setServiceCategory(serviceCategory);
         this.setStatus(status);
         this.setLockedDates(lockedDates);
         this.setCreatedAt(createdAt);
-    }
-
-    public void changeName(ScheduleName name, CompanyId companyId) {
-        //this.verifyBelongToCompany(companyId);
-        this.setName(name);
     }
 
     public void addLockedDates(Set<LockedDate> lockedDates, CompanyId companyId) {
@@ -110,15 +103,6 @@ public abstract class Schedule extends AbstractEventSourceEntity {
     private void setCompanyId(CompanyId companyId) {
         requiresNonNull("company id", companyId);
         this.companyId = companyId;
-    }
-
-    public ScheduleName name() {
-        return name;
-    }
-
-    private void setName(ScheduleName name) {
-        requiresNonNull("name", name);
-        this.name = name;
     }
 
     public ServiceCategory serviceCategory() {

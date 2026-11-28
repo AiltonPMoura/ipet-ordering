@@ -7,7 +7,6 @@ import br.com.ipet.ordering.domain.model.schedule.LockedDate;
 import br.com.ipet.ordering.domain.model.schedule.Schedule;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleDontSupportSubcategoryException;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
-import br.com.ipet.ordering.domain.model.schedule.ScheduleName;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
 import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
 import lombok.Builder;
@@ -38,24 +37,24 @@ public class AppointmentSchedule
 
     private Set<AppointmentWorkDay> workDays;
 
-    static AppointmentSchedule create(CompanyId companyId, ScheduleName name, ServiceCategory serviceCategory) {
+    static AppointmentSchedule create(CompanyId companyId, ServiceCategory serviceCategory) {
         requiresNonNull("serviceCategory", serviceCategory);
 
         if (!SUPPORTED_CATEGORIES.contains(serviceCategory))
             throw new ScheduleDontSupportSubcategoryException(serviceCategory);
 
-        return new AppointmentSchedule(new ScheduleId(), companyId, name, serviceCategory,
+        return new AppointmentSchedule(new ScheduleId(), companyId, serviceCategory,
                 ScheduleStatus.INACTIVE, new HashSet<>(),
                 OffsetDateTime.now(ZoneOffset.UTC),
                 new HashSet<>());
     }
 
     @Builder(builderClassName = "ExistingAppointmentScheduledBuilder", builderMethodName = "existing")
-    public AppointmentSchedule(ScheduleId id, CompanyId companyId, ScheduleName name, ServiceCategory serviceCategory,
+    public AppointmentSchedule(ScheduleId id, CompanyId companyId, ServiceCategory serviceCategory,
                                ScheduleStatus status, Set<LockedDate> lockedDates,
                                OffsetDateTime createdAt,
                                Set<AppointmentWorkDay> workDays) {
-        super(id, companyId, name, serviceCategory, status, lockedDates, createdAt);
+        super(id, companyId, serviceCategory, status, lockedDates, createdAt);
         this.setWorkDays(workDays);
     }
 

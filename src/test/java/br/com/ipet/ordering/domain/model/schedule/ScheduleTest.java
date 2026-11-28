@@ -19,24 +19,6 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ScheduleTest {
 
     @Test
-    void givenNewName_whenChangingName_thenChangesName() {
-        var schedule = existingSchedule(Set.of());
-        var newName = new ScheduleName("New schedule name");
-
-        schedule.changeName(newName, new CompanyId());
-
-        assertThat(schedule.name()).isEqualTo(newName);
-    }
-
-    @Test
-    void givenNullName_whenChangingName_thenThrowsFieldCannotBeEmptyException() {
-        var schedule = existingSchedule(Set.of());
-
-        assertThatExceptionOfType(FieldCannotBeEmptyException.class)
-                .isThrownBy(() -> schedule.changeName(null, new CompanyId()));
-    }
-
-    @Test
     void givenLockedDates_whenCreatingExistingSchedule_thenCopiesLockedDates() {
         var lockedDate = new LockedDate(LocalDate.now(ZoneOffset.UTC).minusDays(1));
         var lockedDates = new HashSet<>(Set.of(lockedDate));
@@ -279,7 +261,6 @@ class ScheduleTest {
         return new ScheduleStub(
                 new ScheduleId(),
                 new CompanyId(),
-                new ScheduleName("Schedule"),
                 ServiceCategory.HYGIENE,
                 status,
                 lockedDates,
@@ -287,10 +268,10 @@ class ScheduleTest {
     }
 
     private static class ScheduleStub extends Schedule {
-        private ScheduleStub(ScheduleId id, CompanyId companyId, ScheduleName name,
+        private ScheduleStub(ScheduleId id, CompanyId companyId,
                              ServiceCategory serviceCategory, ScheduleStatus status,
                              Set<LockedDate> lockedDates, OffsetDateTime createdAt) {
-            super(id, companyId, name, serviceCategory, status, lockedDates, createdAt);
+            super(id, companyId, serviceCategory, status, lockedDates, createdAt);
         }
     }
 }

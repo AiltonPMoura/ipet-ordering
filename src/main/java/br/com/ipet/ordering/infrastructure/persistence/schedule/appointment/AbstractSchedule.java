@@ -34,7 +34,6 @@ public class AbstractSchedule {
     @ManyToOne(optional = false)
     private CompanyPersistenceEntity company;
 
-    private String name;
     private String serviceCategory;
     private String status;
 

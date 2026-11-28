@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.UUID;
 
 public record AppointmentScheduleDetailOutput(UUID id,
-                                              String name,
                                               String serviceCategory,
                                               String status,
                                               List<LocalDate> lockedDates,

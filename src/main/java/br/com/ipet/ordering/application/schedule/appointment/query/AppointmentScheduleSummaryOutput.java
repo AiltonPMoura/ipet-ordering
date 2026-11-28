@@ -4,6 +4,5 @@ import java.util.UUID;
 
 public record AppointmentScheduleSummaryOutput(UUID appointmentScheduleId,
                                                UUID companyId,
-                                               String name,
                                                String subCategory) {
 }

@@ -1,8 +1,7 @@
 package br.com.ipet.ordering.presentation.schedule.appointment;
 
-import br.com.ipet.ordering.application.commons.NameInput;
-import br.com.ipet.ordering.application.schedule.ScheduleInput;
 import br.com.ipet.ordering.application.schedule.appointment.management.AppointmentScheduleApplicationService;
+import br.com.ipet.ordering.application.schedule.appointment.management.AppointmentScheduleInput;
 import br.com.ipet.ordering.application.schedule.appointment.query.AppointmentScheduleAvailabilityFilter;
 import br.com.ipet.ordering.application.schedule.appointment.query.AppointmentScheduleDetailOutput;
 import br.com.ipet.ordering.application.schedule.appointment.query.AppointmentScheduleQueryService;
@@ -11,10 +10,10 @@ import br.com.ipet.ordering.domain.model.schedule.ScheduleAvailabilityOutput;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -34,8 +33,9 @@ public class AppointmentScheduleController {
     private final AppointmentScheduleQueryService queryService;
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody ScheduleInput input) {
-        var appointmentScheduleId = applicationService.create(input);
+    public ResponseEntity<Void> create(@RequestBody AppointmentScheduleInput input) {
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var appointmentScheduleId = applicationService.create(input, companyId);
 
         var url = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{appointmentScheduleId}")
@@ -45,16 +45,18 @@ public class AppointmentScheduleController {
         return ResponseEntity.created(url).build();
     }
 
-    @PutMapping("/{appointmentScheduleId}/name")
+    @PostMapping("/{appointmentScheduleId}/locked-dates")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeName(@PathVariable UUID appointmentScheduleId, @RequestBody NameInput name) {
-        applicationService.changeName(appointmentScheduleId, new CompanyId().value(), name);
+    public void addLockedDates(@PathVariable UUID appointmentScheduleId, @RequestBody Set<LocalDate> lockedDates) {
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        applicationService.addLockedDates(appointmentScheduleId, companyId, lockedDates);
     }
 
-    @PutMapping("/{appointmentScheduleId}/locked-dates")
+    @DeleteMapping("/{appointmentScheduleId}/locked-dates")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeLockedDates(@PathVariable UUID appointmentScheduleId, @RequestBody Set<LocalDate> lockedDates) {
-        applicationService.changeLockedDates(appointmentScheduleId, new CompanyId().value(), lockedDates);
+    public void removeLockedDates(@PathVariable UUID appointmentScheduleId, @RequestBody Set<LocalDate> lockedDates) {
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        applicationService.removeLockedDates(appointmentScheduleId, companyId, lockedDates);
     }
 
     @GetMapping("/{appointmentScheduleId}")
@@ -80,4 +82,3 @@ public class AppointmentScheduleController {
     }
 
 }
-

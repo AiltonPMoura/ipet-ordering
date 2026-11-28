@@ -4,7 +4,6 @@ import br.com.ipet.ordering.domain.model.commons.exception.FieldCannotBeEmptyExc
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleDontSupportSubcategoryException;
-import br.com.ipet.ordering.domain.model.schedule.ScheduleName;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
 import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
 import org.junit.jupiter.api.Test;
@@ -28,12 +27,9 @@ class AppointmentScheduleTest {
     void givenSupportedServiceCategory_whenCreatingAppointmentSchedule_thenCreatesInactiveSchedule(
             ServiceCategory serviceCategory) {
         var companyId = new CompanyId();
-        var name = new ScheduleName("Appointment schedule");
-
-        var schedule = AppointmentSchedule.create(companyId, name, serviceCategory);
+        var schedule = AppointmentSchedule.create(companyId, serviceCategory);
 
         assertThat(schedule.companyId()).isEqualTo(companyId);
-        assertThat(schedule.name()).isEqualTo(name);
         assertThat(schedule.serviceCategory()).isEqualTo(serviceCategory);
         assertThat(schedule.status()).isEqualTo(ScheduleStatus.INACTIVE);
         assertThat(schedule.lockedDates()).isEmpty();
@@ -44,14 +40,14 @@ class AppointmentScheduleTest {
     void givenUnsupportedServiceCategory_whenCreatingAppointmentSchedule_thenThrowsScheduleDontSupportSubcategoryException() {
         assertThatExceptionOfType(ScheduleDontSupportSubcategoryException.class)
                 .isThrownBy(() -> AppointmentSchedule.create(
-                        new CompanyId(), new ScheduleName("Appointment schedule"), ServiceCategory.DAYCARE));
+                        new CompanyId(), ServiceCategory.DAYCARE));
     }
 
     @Test
     void givenNullServiceCategory_whenCreatingAppointmentSchedule_thenThrowsFieldCannotBeEmptyException() {
         assertThatExceptionOfType(FieldCannotBeEmptyException.class)
                 .isThrownBy(() -> AppointmentSchedule.create(
-                        new CompanyId(), new ScheduleName("Appointment schedule"), null));
+                        new CompanyId(), null));
     }
 
     @Test
@@ -275,7 +271,6 @@ class AppointmentScheduleTest {
         return AppointmentSchedule.existing()
                 .id(new ScheduleId())
                 .companyId(new CompanyId())
-                .name(new ScheduleName("Appointment schedule"))
                 .serviceCategory(ServiceCategory.HYGIENE)
                 .status(ScheduleStatus.INACTIVE)
                 .lockedDates(Set.of())
