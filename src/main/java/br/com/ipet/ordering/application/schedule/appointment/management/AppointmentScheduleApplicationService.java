@@ -4,7 +4,7 @@ import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.LockedDate;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleNotFoundException;
-import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
+import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentCategory;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedule;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentScheduleRegistrationService;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedules;
@@ -33,10 +33,11 @@ public class AppointmentScheduleApplicationService {
 
     public UUID create(AppointmentScheduleInput input, UUID companyId) {
         requiresNonNull("input", input);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = appointmentScheduleRegistrationService.register(
                 new CompanyId(companyId),
-                ServiceCategory.valueOf(input.appointmentCategory().name())
+                AppointmentCategory.valueOf(input.appointmentCategory().name())
         );
 
         appointmentSchedules.add(appointmentSchedule);
@@ -46,6 +47,7 @@ public class AppointmentScheduleApplicationService {
 
     public void addLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
         requiresNonNull("dates", dates);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
         var lockedDates = this.buildLockedDates(dates);
@@ -56,6 +58,7 @@ public class AppointmentScheduleApplicationService {
 
     public void removeLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
         requiresNonNull("dates", dates);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
         var lockedDates = this.buildLockedDates(dates);
@@ -66,6 +69,7 @@ public class AppointmentScheduleApplicationService {
 
     public void addWorkDay(UUID scheduleId, UUID companyId, WorkDayInput input) {
         requiresNonNull("input", input);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
         appointmentSchedule.addWorkDay(input.dayOfWeek(), new WorkingHours(input.startTime(), input.endTime()), new CompanyId(companyId));
@@ -75,6 +79,7 @@ public class AppointmentScheduleApplicationService {
 
     public void removeWorkDay(UUID scheduleId, UUID companyId, UUID workDayId) {
         requiresNonNull("workDayId", workDayId);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
         appointmentSchedule.removeWorkDay(new AppointmentWorkDayId(workDayId), new CompanyId(companyId));
@@ -85,6 +90,7 @@ public class AppointmentScheduleApplicationService {
     public void updateWorkDay(UUID scheduleId, UUID companyId, UUID workDayId, WorkDayInput input) {
         requiresNonNull("workDayId", workDayId);
         requiresNonNull("input", input);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
         appointmentSchedule.changeWorkDayOfWeek(new AppointmentWorkDayId(workDayId), input.dayOfWeek(), new CompanyId(companyId));
@@ -95,6 +101,7 @@ public class AppointmentScheduleApplicationService {
 
     public void changeLockedTime(UUID scheduleId, UUID workDayId, UUID companyId, Set<LockedTimeInput> inputs) {
         requiresNonNull("inputs", inputs);
+        requiresNonNull("companyId", companyId);
 
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
 

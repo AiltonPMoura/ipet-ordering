@@ -3,9 +3,7 @@ package br.com.ipet.ordering.domain.model.schedule.appointment;
 import br.com.ipet.ordering.domain.model.commons.exception.FieldCannotBeEmptyException;
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
-import br.com.ipet.ordering.domain.model.schedule.ScheduleDontSupportSubcategoryException;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
-import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -22,25 +20,16 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class AppointmentScheduleTest {
 
-    @ParameterizedTest
-    @EnumSource(value = ServiceCategory.class, names = {"HYGIENE", "HEALTH", "ACTIVITY"})
-    void givenSupportedServiceCategory_whenCreatingAppointmentSchedule_thenCreatesInactiveSchedule(
-            ServiceCategory serviceCategory) {
+    @Test
+    void givenCategory_whenCreatingAppointmentSchedule_thenCreatesInactiveSchedule() {
         var companyId = new CompanyId();
-        var schedule = AppointmentSchedule.create(companyId, serviceCategory);
+        var schedule = AppointmentSchedule.create(companyId, AppointmentCategory.HEALTH);
 
         assertThat(schedule.companyId()).isEqualTo(companyId);
-        assertThat(schedule.serviceCategory()).isEqualTo(serviceCategory);
+        assertThat(schedule.category()).isEqualTo(AppointmentCategory.HEALTH);
         assertThat(schedule.status()).isEqualTo(ScheduleStatus.INACTIVE);
         assertThat(schedule.lockedDates()).isEmpty();
         assertThat(schedule.workDays()).isEmpty();
-    }
-
-    @Test
-    void givenUnsupportedServiceCategory_whenCreatingAppointmentSchedule_thenThrowsScheduleDontSupportSubcategoryException() {
-        assertThatExceptionOfType(ScheduleDontSupportSubcategoryException.class)
-                .isThrownBy(() -> AppointmentSchedule.create(
-                        new CompanyId(), ServiceCategory.DAYCARE));
     }
 
     @Test
@@ -271,7 +260,7 @@ class AppointmentScheduleTest {
         return AppointmentSchedule.existing()
                 .id(new ScheduleId())
                 .companyId(new CompanyId())
-                .serviceCategory(ServiceCategory.HYGIENE)
+                .category(AppointmentCategory.HYGIENE)
                 .status(ScheduleStatus.INACTIVE)
                 .lockedDates(Set.of())
                 .createdAt(OffsetDateTime.now(ZoneOffset.UTC))

@@ -5,10 +5,8 @@ import br.com.ipet.ordering.domain.model.DomainException;
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.schedule.LockedDate;
 import br.com.ipet.ordering.domain.model.schedule.Schedule;
-import br.com.ipet.ordering.domain.model.schedule.ScheduleDontSupportSubcategoryException;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
-import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
 import lombok.Builder;
 
 import java.time.DayOfWeek;
@@ -23,9 +21,6 @@ import java.util.Set;
 
 import static br.com.ipet.ordering.domain.model.FieldValidator.requireMinutePrecision;
 import static br.com.ipet.ordering.domain.model.FieldValidator.requiresNonNull;
-import static br.com.ipet.ordering.domain.model.schedule.ServiceCategory.ACTIVITY;
-import static br.com.ipet.ordering.domain.model.schedule.ServiceCategory.HEALTH;
-import static br.com.ipet.ordering.domain.model.schedule.ServiceCategory.HYGIENE;
 
 public class AppointmentSchedule
         extends Schedule
@@ -33,28 +28,23 @@ public class AppointmentSchedule
 
     public static final int REQUIRED_APPROVAL_MINUTES_FOR_NEXT_AVAILABLE_DAY = 60;
 
-    private static final Set<ServiceCategory> SUPPORTED_CATEGORIES = Set.of(HYGIENE, HEALTH, ACTIVITY);
-
+    private AppointmentCategory category;
     private Set<AppointmentWorkDay> workDays;
 
-    static AppointmentSchedule create(CompanyId companyId, ServiceCategory serviceCategory) {
-        requiresNonNull("serviceCategory", serviceCategory);
-
-        if (!SUPPORTED_CATEGORIES.contains(serviceCategory))
-            throw new ScheduleDontSupportSubcategoryException(serviceCategory);
-
-        return new AppointmentSchedule(new ScheduleId(), companyId, serviceCategory,
+    static AppointmentSchedule create(CompanyId companyId, AppointmentCategory category) {
+        return new AppointmentSchedule(new ScheduleId(), companyId, category,
                 ScheduleStatus.INACTIVE, new HashSet<>(),
                 OffsetDateTime.now(ZoneOffset.UTC),
                 new HashSet<>());
     }
 
     @Builder(builderClassName = "ExistingAppointmentScheduledBuilder", builderMethodName = "existing")
-    public AppointmentSchedule(ScheduleId id, CompanyId companyId, ServiceCategory serviceCategory,
+    public AppointmentSchedule(ScheduleId id, CompanyId companyId, AppointmentCategory category,
                                ScheduleStatus status, Set<LockedDate> lockedDates,
                                OffsetDateTime createdAt,
                                Set<AppointmentWorkDay> workDays) {
-        super(id, companyId, serviceCategory, status, lockedDates, createdAt);
+        super(id, companyId, status, lockedDates, createdAt);
+        this.setCategory(category);
         this.setWorkDays(workDays);
     }
 
@@ -169,6 +159,15 @@ public class AppointmentSchedule
                 .filter(appointmentWorkDay -> appointmentWorkDay.dayOfWeek().equals(dayOfWeek))
                 .findFirst()
                 .orElseThrow(() -> new WorkinDayNotFoundException(""));
+    }
+
+    public AppointmentCategory category() {
+        return category;
+    }
+
+    private void setCategory(AppointmentCategory category) {
+        requiresNonNull("category", category);
+        this.category = category;
     }
 
     public Set<AppointmentWorkDay> workDays() {

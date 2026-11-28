@@ -261,7 +261,6 @@ class ScheduleTest {
         return new ScheduleStub(
                 new ScheduleId(),
                 new CompanyId(),
-                ServiceCategory.HYGIENE,
                 status,
                 lockedDates,
                 OffsetDateTime.now(ZoneOffset.UTC));
@@ -269,9 +268,9 @@ class ScheduleTest {
 
     private static class ScheduleStub extends Schedule {
         private ScheduleStub(ScheduleId id, CompanyId companyId,
-                             ServiceCategory serviceCategory, ScheduleStatus status,
+                             ScheduleStatus status,
                              Set<LockedDate> lockedDates, OffsetDateTime createdAt) {
-            super(id, companyId, serviceCategory, status, lockedDates, createdAt);
+            super(id, companyId, status, lockedDates, createdAt);
         }
     }
 }

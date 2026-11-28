@@ -2,35 +2,29 @@ package br.com.ipet.ordering.domain.model.schedule;
 
 import br.com.ipet.ordering.domain.model.AbstractEventSourceEntity;
 import br.com.ipet.ordering.domain.model.commons.exception.CannotChangeStatusException;
-import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
+import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
-import static br.com.ipet.ordering.domain.model.FieldValidator.requiresNonNull;
 import static br.com.ipet.ordering.domain.model.FieldValidator.requireDateIsAfterNow;
+import static br.com.ipet.ordering.domain.model.FieldValidator.requiresNonNull;
 
 public abstract class Schedule extends AbstractEventSourceEntity {
     private ScheduleId id;
     private CompanyId companyId;
-    private ServiceCategory serviceCategory;
     private ScheduleStatus status;
     private Set<LockedDate> lockedDates;
     private OffsetDateTime createdAt;
 
     protected Schedule(ScheduleId id, CompanyId companyId,
-                       ServiceCategory serviceCategory,
                        ScheduleStatus status, Set<LockedDate> lockedDates,
                        OffsetDateTime createdAt) {
         this.setId(id);
         this.setCompanyId(companyId);
-        this.setServiceCategory(serviceCategory);
         this.setStatus(status);
         this.setLockedDates(lockedDates);
         this.setCreatedAt(createdAt);
@@ -103,15 +97,6 @@ public abstract class Schedule extends AbstractEventSourceEntity {
     private void setCompanyId(CompanyId companyId) {
         requiresNonNull("company id", companyId);
         this.companyId = companyId;
-    }
-
-    public ServiceCategory serviceCategory() {
-        return serviceCategory;
-    }
-
-    private void setServiceCategory(ServiceCategory serviceCategory) {
-        requiresNonNull("serviceCategory", serviceCategory);
-        this.serviceCategory = serviceCategory;
     }
 
     public ScheduleStatus status() {

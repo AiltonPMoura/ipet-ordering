@@ -4,7 +4,7 @@ import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.schedule.LockedDate;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
-import br.com.ipet.ordering.domain.model.schedule.ServiceCategory;
+import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentCategory;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedule;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentWorkDay;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentWorkDayId;
@@ -23,7 +23,7 @@ public class AppointmentScheduleMapper {
         return AppointmentSchedule.existing()
                 .id(new ScheduleId(appointmentSchedulePersistence.getId()))
                 .companyId(new CompanyId(appointmentSchedulePersistence.getCompanyId()))
-                .serviceCategory(ServiceCategory.valueOf(appointmentSchedulePersistence.getServiceCategory()))
+                .category(AppointmentCategory.valueOf(appointmentSchedulePersistence.getCategory()))
                 .status(ScheduleStatus.valueOf(appointmentSchedulePersistence.getStatus()))
                 .workDays(this.toWorkDays(appointmentSchedulePersistence.getWorkDays()))
                 .lockedDates(this.toLockedDates(appointmentSchedulePersistence.getLockedDates()))
