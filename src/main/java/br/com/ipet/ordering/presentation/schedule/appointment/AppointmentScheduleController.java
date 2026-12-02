@@ -72,7 +72,8 @@ public class AppointmentScheduleController {
     @PostMapping("/{appointmentScheduleId}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void activate(@PathVariable UUID appointmentScheduleId) {
-        applicationService.activate(appointmentScheduleId, UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112"));
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        applicationService.activate(appointmentScheduleId, companyId);
     }
 
     @PostMapping("/{appointmentScheduleId}/deactivate")

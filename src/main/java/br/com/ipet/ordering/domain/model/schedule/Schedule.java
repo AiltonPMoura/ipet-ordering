@@ -51,7 +51,7 @@ public abstract class Schedule extends AbstractEventSourceEntity {
         });
     }
 
-    public void activate(CompanyId companyId) {
+    protected void activate(CompanyId companyId) {
         //this.verifyBelongToCompany(companyId);
         this.changeStatus(ScheduleStatus.ACTIVE);
     }

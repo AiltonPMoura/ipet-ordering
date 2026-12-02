@@ -20,7 +20,7 @@ public class ShoppingService {
         if (!customers.exists(customerId))
             throw new CustomerNotFoundException("");
 
-        if (shoppingCarts.ofCustomer(customerId).isPresent())
+        if (shoppingCarts.existsByCustomer(customerId))
             throw new CustomerAlreadyHaveShoppingCartException("");
 
         return ShoppingCart.startShopping(customerId);

@@ -10,6 +10,4 @@ public interface AppointmentSchedules extends Repository<AppointmentSchedule, Sc
 
     boolean existsByCompany(CompanyId companyId);
 
-    Optional<AppointmentSchedule> ofIdAndActive(ScheduleId id);
-
 }

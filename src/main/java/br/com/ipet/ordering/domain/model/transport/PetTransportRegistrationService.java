@@ -39,7 +39,7 @@ public class PetTransportRegistrationService {
 
     private void verifyIfCompanyExists(CompanyId companyId) {
         if (!companies.exists(companyId))
-            throw new CompanyNotFoundException("");
+            throw new CompanyNotFoundException(companyId.toString());
     }
 
     private void verifyIfLicensePlateIsUnique(LicensePlate licensePlate, PetTransportId petTransportId) {

@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class AppointmentScheduleProvider implements AppointmentSchedules {
+public class AppointmentSchedulePersistenceProvider implements AppointmentSchedules {
 
     private final AppointmentSchedulePersistenceRepository appointmentScheduleRepository;
     private final AppointmentScheduleMapper mapper;
@@ -26,9 +26,8 @@ public class AppointmentScheduleProvider implements AppointmentSchedules {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<AppointmentSchedule> ofIdAndActive(ScheduleId id) {
-        return appointmentScheduleRepository.findByIdAndStatus(id.value(), ScheduleStatus.ACTIVE.name())
-                .map(mapper::toDomain);
+    public boolean existsByCompany(CompanyId companyId) {
+        return appointmentScheduleRepository.existsByCompanyId(companyId.value());
     }
 
     @Override
@@ -53,12 +52,6 @@ public class AppointmentScheduleProvider implements AppointmentSchedules {
     @Transactional(readOnly = true)
     public long count() {
         return appointmentScheduleRepository.count();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean existsByCompany(CompanyId companyId) {
-        return appointmentScheduleRepository.existsByCompanyId(companyId.value());
     }
 
     private void insert(AppointmentSchedule appointmentSchedule) {

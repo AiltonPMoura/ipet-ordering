@@ -14,7 +14,5 @@ public interface AppointmentSchedulePersistenceRepository
 
     Optional<AppointmentSchedulePersistenceEntity> findByCompanyId(UUID companyId);
 
-    Optional<AppointmentSchedulePersistenceEntity> findByIdAndStatus(UUID id, String status);
-
     Optional<AppointmentSchedulePersistenceEntity> findByCompanyIdAndStatus(UUID companyId, String status);
 }

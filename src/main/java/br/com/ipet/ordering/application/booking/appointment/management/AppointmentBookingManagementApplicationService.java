@@ -59,14 +59,14 @@ public class AppointmentBookingManagementApplicationService {
     private final Companies companies;
 
     public UUID create(UUID customerId, AppointmentBookingInput input) {
-        var appointmentSchedule = appointmentSchedules.ofIdAndActive(new ScheduleId(input.appointmentScheduleId()))
+        var appointmentSchedule = appointmentSchedules.ofId(new ScheduleId(input.appointmentScheduleId()))
                 .orElseThrow(() -> new DomainException("Agenda não encontrada."));
 
         var customer = customers.ofId(new CustomerId(customerId))
                 .orElseThrow(() -> new CustomerNotFoundException(""));
 
         var company = companies.ofId(appointmentSchedule.companyId())
-                .orElseThrow(() -> new CompanyNotFoundException(""));
+                .orElseThrow(() -> new CompanyNotFoundException(appointmentSchedule.companyId().toString()));
 
         var petTransport = petTransports.ofCompanyWithHighestCapacityAndActive(appointmentSchedule.companyId())
                 .orElseThrow(() -> new DomainException("Empresa não possui um transporte ativo para o agendamento."));

@@ -11,6 +11,7 @@ public interface PetTransports extends RemoveCapableRepository<PetTransport, Pet
     Optional<PetTransport> ofCompanyWithHighestCapacityAndActive(CompanyId companyId);
     long countByCompany(CompanyId companyId);
     boolean existsByCompany(CompanyId companyId);
+    boolean existsActiveByCompany(CompanyId companyId);
     boolean isLicensePlateUnique(LicensePlate licensePlate, PetTransportId petTransportId);
 
 }

@@ -45,7 +45,7 @@ public class CheckoutApplicationService {
                 .orElseThrow(() -> new ShoppingCartNotFoundException(""));
 
         var company = companies.ofId(new CompanyId(input.getCompanyId()))
-                .orElseThrow(() -> new CompanyNotFoundException(""));
+                .orElseThrow(() -> new CompanyNotFoundException(input.getCompanyId().toString()));
 
         var customer = customers.ofId(new CustomerId(input.getCustomerId()))
                 .orElseThrow(() -> new CustomerNotFoundException(""));

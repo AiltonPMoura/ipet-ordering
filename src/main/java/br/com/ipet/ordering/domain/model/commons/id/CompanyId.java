@@ -15,4 +15,8 @@ public record CompanyId(UUID value) {
         FieldValidator.requiresNonNull("companyId", value);
     }
 
+    @Override
+    public String toString() {
+        return value.toString();
+    }
 }

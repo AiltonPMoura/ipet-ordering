@@ -28,7 +28,8 @@ public class CompanyQueryServiceImpl implements CompanyQueryService {
 
     @Override
     public CompanyDetailOutput findById(UUID companyId) {
-        var company = repository.findById(companyId).orElseThrow(() -> new CompanyNotFoundException(""));
+        var company = repository.findById(companyId)
+                .orElseThrow(() -> new CompanyNotFoundException(companyId.toString()));
         return mapper.convert(company, CompanyDetailOutput.class);
     }
 

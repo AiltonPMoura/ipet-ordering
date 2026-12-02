@@ -1,12 +1,11 @@
 package br.com.ipet.ordering.domain.model.schedule.appointment;
 
+import br.com.ipet.ordering.domain.model.commons.exception.CannotChangeStatusException;
 import br.com.ipet.ordering.domain.model.commons.exception.FieldCannotBeEmptyException;
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
 import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -62,6 +61,34 @@ class AppointmentScheduleTest {
     void givenNullWorkDays_whenCreatingExistingAppointmentSchedule_thenThrowsFieldCannotBeEmptyException() {
         assertThatExceptionOfType(FieldCannotBeEmptyException.class)
                 .isThrownBy(() -> existingSchedule(null));
+    }
+
+    @Test
+    void givenNoWorkDays_whenActivatingAppointmentSchedule_thenThrowsAppointmentScheduleCannotBeActivatedWithoutWorkDaysException() {
+        var schedule = existingSchedule(Set.of());
+
+        assertThatExceptionOfType(AppointmentScheduleCannotBeActivatedWithoutWorkDaysException.class)
+                .isThrownBy(() -> schedule.activate(new CompanyId()));
+
+        assertThat(schedule.status()).isEqualTo(ScheduleStatus.INACTIVE);
+    }
+
+    @Test
+    void givenWorkDays_whenActivatingAppointmentSchedule_thenActivatesSchedule() {
+        var schedule = existingSchedule(Set.of(existingWorkDay(DayOfWeek.MONDAY)));
+
+        schedule.activate(new CompanyId());
+
+        assertThat(schedule.status()).isEqualTo(ScheduleStatus.ACTIVE);
+    }
+
+    @Test
+    void givenActiveAppointmentSchedule_whenActivatingAgain_thenThrowsCannotChangeStatusException() {
+        var schedule = existingSchedule(Set.of(existingWorkDay(DayOfWeek.MONDAY)));
+        schedule.activate(new CompanyId());
+
+        assertThatExceptionOfType(CannotChangeStatusException.class)
+                .isThrownBy(() -> schedule.activate(new CompanyId()));
     }
 
     @Test

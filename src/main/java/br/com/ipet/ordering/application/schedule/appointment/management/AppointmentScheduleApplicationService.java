@@ -5,6 +5,7 @@ import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.LockedDate;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleNotFoundException;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentCategory;
+import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentScheduleActivationService;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedule;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentScheduleRegistrationService;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedules;
@@ -29,6 +30,7 @@ import static br.com.ipet.ordering.domain.model.FieldValidator.requiresNonNull;
 public class AppointmentScheduleApplicationService {
 
     private final AppointmentScheduleRegistrationService appointmentScheduleRegistrationService;
+    private final AppointmentScheduleActivationService appointmentScheduleActivationService;
     private final AppointmentSchedules appointmentSchedules;
 
     public UUID create(AppointmentScheduleInput input, UUID companyId) {
@@ -37,7 +39,7 @@ public class AppointmentScheduleApplicationService {
 
         var appointmentSchedule = appointmentScheduleRegistrationService.register(
                 new CompanyId(companyId),
-                AppointmentCategory.valueOf(input.appointmentCategory().name())
+                AppointmentCategory.valueOf(input.category().name())
         );
 
         appointmentSchedules.add(appointmentSchedule);
@@ -120,7 +122,7 @@ public class AppointmentScheduleApplicationService {
 
     public void activate(UUID scheduleId, UUID companyId) {
         var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
-        appointmentSchedule.activate(new CompanyId(companyId));
+        appointmentScheduleActivationService.activate(appointmentSchedule, new CompanyId(companyId));
         appointmentSchedules.add(appointmentSchedule);
     }
 

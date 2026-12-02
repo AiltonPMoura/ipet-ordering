@@ -4,6 +4,7 @@ import br.com.ipet.ordering.domain.model.booking.PetBookingTransport;
 import br.com.ipet.ordering.domain.model.commons.enums.PaymentMethod;
 import br.com.ipet.ordering.domain.model.commons.id.CustomerId;
 import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentSchedule;
+import br.com.ipet.ordering.domain.model.schedule.appointment.AppointmentScheduleIsInactiveException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,8 @@ public class AppointmentBookingService {
                                    Set<PetServicePair> petServicePairs,
                                    PetBookingTransport petBookingTransport,
                                    PaymentMethod paymentMethod) {
+        if (appointmentSchedule.isInactive())
+            throw new AppointmentScheduleIsInactiveException();
 
         var appointmentBooking = AppointmentBooking.create(
                 customerId,

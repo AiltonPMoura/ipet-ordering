@@ -74,6 +74,12 @@ public class PetTransportPersistenceProvider implements PetTransports {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean existsActiveByCompany(CompanyId companyId) {
+        return petTransportRepository.existsActiveByCompanyId(companyId.value());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public boolean isLicensePlateUnique(LicensePlate licensePlate, PetTransportId petTransportId) {
         return !petTransportRepository.existsByVehicle_LicensePlateAndIdNot(licensePlate.value(), petTransportId.value());
     }

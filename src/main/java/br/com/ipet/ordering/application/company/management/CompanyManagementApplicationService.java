@@ -68,7 +68,7 @@ public class CompanyManagementApplicationService {
 
     private Company findCompanyById(UUID companyId) {
         return companies.ofId(new CompanyId(companyId))
-                .orElseThrow(() -> new CompanyNotFoundException(""));
+                .orElseThrow(() -> new CompanyNotFoundException(companyId.toString()));
     }
 
 }

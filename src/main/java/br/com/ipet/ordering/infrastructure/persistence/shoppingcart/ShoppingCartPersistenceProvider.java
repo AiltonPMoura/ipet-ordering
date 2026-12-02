@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class ShoppingCartProvider implements ShoppingCarts {
+public class ShoppingCartPersistenceProvider implements ShoppingCarts {
 
     private final ShoppingCartPersistenceRepository shoppingCartRepository;
     private final ShoppingCartMapper shoppingCartMapper;
@@ -26,8 +26,8 @@ public class ShoppingCartProvider implements ShoppingCarts {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<ShoppingCart> ofCustomer(CustomerId customerId) {
-        return shoppingCartRepository.findByCustomer_Id(customerId.value()).map(shoppingCartMapper::toDomain);
+    public boolean existsByCustomer(CustomerId customerId) {
+        return shoppingCartRepository.existsByCustomerId(customerId.value());
     }
 
     @Override

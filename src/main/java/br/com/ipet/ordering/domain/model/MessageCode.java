@@ -20,6 +20,16 @@ public class MessageCode {
         public static final String EMAIL_IN_USE = "customer.email.in.use";
     }
 
+    public static class Company {
+        private Company(){}
+        public static final String NOT_FOUND = "company.not.found";
+    }
+
+    public static class Schedule {
+        private Schedule(){}
+        public static final String ALREADY_EXISTS = "schedule.already.exists";
+    }
+
     public static class Pet {
         private Pet(){}
         public static final String NOT_FOUND = "pet.not.found";
@@ -40,6 +50,15 @@ public class MessageCode {
         public static final String ERROR_CANNOT_BE_PLACE_HAS_NO_BILLING = "error.appointment.cannot.be.placed.has.no.billing";
         public static final String ERROR_CANNOT_BE_REQUEST_HAS_NO_PET_TRANSPORT = "error.appointment.cannot.be.request.has.no.pet.trasnport";
         public static final String ERROR_APPOINTMENT_BOOKING_IS_NOT_DRAFT_TO_CHANGE = "error.appointment.is.not.draft.to.change";
+    }
+
+    public static class AppointmentSchedule {
+        private AppointmentSchedule(){}
+        public static final String INACTIVE = "appointment.schedule.inactive";
+        public static final String CANNOT_BE_ACTIVATED_WITHOUT_ACTIVE_PET_TRANSPORT =
+                "appointment.schedule.cannot.be.activated.without.active.pet.transport";
+        public static final String CANNOT_BE_ACTIVATED_WITHOUT_WORK_DAYS =
+                "appointment.schedule.cannot.be.activated.without.work.days";
     }
 
     public static final String ERROR_FIELD_CANNOT_BE_EMPTY = "error.field.cannot.be.empty";

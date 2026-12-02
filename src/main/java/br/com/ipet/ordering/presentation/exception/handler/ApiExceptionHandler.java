@@ -3,6 +3,7 @@ package br.com.ipet.ordering.presentation.exception.handler;
 import br.com.ipet.ordering.domain.model.DomainEntityNotFoundException;
 import br.com.ipet.ordering.domain.model.DomainException;
 import br.com.ipet.ordering.domain.model.customer.CustomerEmailIsInUseException;
+import br.com.ipet.ordering.domain.model.schedule.ScheduleAlreadyExistsException;
 import br.com.ipet.ordering.domain.model.transport.LicensePlateIsNotValidException;
 import br.com.ipet.ordering.domain.model.transport.PetTransportLicensePlateIsInUseException;
 import lombok.RequiredArgsConstructor;
@@ -71,6 +72,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     "/errors/conflict",
                     emailsNotUnique.getMessage(),
                     emailsNotUnique.getValues()
+            );
+            case ScheduleAlreadyExistsException scheduleAlreadyExists -> buildProblemDetail(HttpStatus.CONFLICT,
+                    "Conflict",
+                    "/errors/conflict",
+                    scheduleAlreadyExists.getMessage(),
+                    scheduleAlreadyExists.getValues()
             );
             case PetTransportLicensePlateIsInUseException licensePlateInUse -> buildProblemDetail(HttpStatus.CONFLICT,
                     "Conflict",

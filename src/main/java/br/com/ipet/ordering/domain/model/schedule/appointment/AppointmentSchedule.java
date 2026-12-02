@@ -60,6 +60,14 @@ public class AppointmentSchedule
         this.workDays.add(workingDay);
     }
 
+    @Override
+    protected void activate(CompanyId companyId) {
+        if (this.workDays.isEmpty())
+            throw new AppointmentScheduleCannotBeActivatedWithoutWorkDaysException();
+
+        super.activate(companyId);
+    }
+
     public void removeWorkDay(AppointmentWorkDayId appointmentWorkDayId, CompanyId companyId) {
         requiresNonNull("appointmentWorkDayId", appointmentWorkDayId);
         requiresNonNull("companyId", companyId);
