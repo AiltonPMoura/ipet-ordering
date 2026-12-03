@@ -66,7 +66,8 @@ public class AppointmentScheduleController {
 
     @PostMapping("/availability")
     public ScheduleAvailabilityOutput findScheduleAvailability(@RequestBody AppointmentScheduleAvailabilityFilter filter) {
-        return queryService.findScheduleAvailability(UUID.randomUUID(), filter);
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        return queryService.findScheduleAvailability(companyId, filter);
     }
 
     @PostMapping("/{appointmentScheduleId}/activate")
@@ -79,7 +80,8 @@ public class AppointmentScheduleController {
     @PostMapping("/{appointmentScheduleId}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivate(@PathVariable UUID appointmentScheduleId) {
-        applicationService.deactivate(appointmentScheduleId, new CompanyId().value());
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        applicationService.deactivate(appointmentScheduleId, companyId);
     }
 
 }

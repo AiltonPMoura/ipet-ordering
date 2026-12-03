@@ -60,14 +60,6 @@ public class AppointmentSchedule
         this.workDays.add(workingDay);
     }
 
-    @Override
-    protected void activate(CompanyId companyId) {
-        if (this.workDays.isEmpty())
-            throw new AppointmentScheduleCannotBeActivatedWithoutWorkDaysException();
-
-        super.activate(companyId);
-    }
-
     public void removeWorkDay(AppointmentWorkDayId appointmentWorkDayId, CompanyId companyId) {
         requiresNonNull("appointmentWorkDayId", appointmentWorkDayId);
         requiresNonNull("companyId", companyId);
@@ -75,6 +67,7 @@ public class AppointmentSchedule
         //this.verifyBelongToCompany(companyId);
 
         var workingDay = this.findWorkDay(appointmentWorkDayId);
+        this.verifyCanRemoveWorkDay();
         this.workDays.remove(workingDay);
     }
 
@@ -112,6 +105,14 @@ public class AppointmentSchedule
         workingDay.changeLockedTimes(lockedTimes);
     }
 
+    @Override
+    protected void activate(CompanyId companyId) {
+        if (this.workDays.isEmpty())
+            throw new AppointmentScheduleCannotBeActivatedWithoutWorkDaysException();
+
+        super.activate(companyId);
+    }
+
     public void verifyAvailableDateTime(LocalDateTime scheduledStart, LocalDateTime scheduledEnd) {
         requiresNonNull("scheduledStart", scheduledStart);
         requiresNonNull("scheduledEnd", scheduledEnd);
@@ -132,6 +133,11 @@ public class AppointmentSchedule
     private boolean hasAnotherWorkDay(DayOfWeek dayOfWeek, AppointmentWorkDay workDay) {
         return this.workDays.stream().anyMatch(appointmentWorkDay -> appointmentWorkDay.dayOfWeek().equals(dayOfWeek)
                 && !appointmentWorkDay.equals(workDay));
+    }
+
+    private void verifyCanRemoveWorkDay() {
+        if (this.isActive() && this.workDays.size() == 1)
+            throw new AppointmentScheduleCannotRemoveLastWorkDayException();
     }
 
     private void verifyLockedDate(LocalDate scheduledDate) {

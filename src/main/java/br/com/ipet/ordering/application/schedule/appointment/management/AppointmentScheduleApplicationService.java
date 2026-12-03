@@ -47,28 +47,6 @@ public class AppointmentScheduleApplicationService {
         return appointmentSchedule.id().value();
     }
 
-    public void addLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
-        requiresNonNull("dates", dates);
-        requiresNonNull("companyId", companyId);
-
-        var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
-        var lockedDates = this.buildLockedDates(dates);
-        appointmentSchedule.addLockedDates(lockedDates, new CompanyId(companyId));
-
-        appointmentSchedules.add(appointmentSchedule);
-    }
-
-    public void removeLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
-        requiresNonNull("dates", dates);
-        requiresNonNull("companyId", companyId);
-
-        var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
-        var lockedDates = this.buildLockedDates(dates);
-        appointmentSchedule.removeLockedDates(lockedDates, new CompanyId(companyId));
-
-        appointmentSchedules.add(appointmentSchedule);
-    }
-
     public void addWorkDay(UUID scheduleId, UUID companyId, WorkDayInput input) {
         requiresNonNull("input", input);
         requiresNonNull("companyId", companyId);
@@ -89,7 +67,7 @@ public class AppointmentScheduleApplicationService {
         appointmentSchedules.add(appointmentSchedule);
     }
 
-    public void updateWorkDay(UUID scheduleId, UUID companyId, UUID workDayId, WorkDayInput input) {
+    public void changeWorkDay(UUID scheduleId, UUID companyId, UUID workDayId, WorkDayInput input) {
         requiresNonNull("workDayId", workDayId);
         requiresNonNull("input", input);
         requiresNonNull("companyId", companyId);
@@ -111,11 +89,29 @@ public class AppointmentScheduleApplicationService {
                 .map(input -> new LockedTime(input.startTime(), input.endTime()))
                 .collect(Collectors.toSet());
 
-        appointmentSchedule.changeWorkDayLockedTime(
-                new AppointmentWorkDayId(workDayId),
-                lockedTimeSlots,
-                new CompanyId(companyId)
-        );
+        appointmentSchedule.changeWorkDayLockedTime(new AppointmentWorkDayId(workDayId), lockedTimeSlots, new CompanyId(companyId));
+
+        appointmentSchedules.add(appointmentSchedule);
+    }
+
+    public void addLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
+        requiresNonNull("dates", dates);
+        requiresNonNull("companyId", companyId);
+
+        var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
+        var lockedDates = this.buildLockedDates(dates);
+        appointmentSchedule.addLockedDates(lockedDates, new CompanyId(companyId));
+
+        appointmentSchedules.add(appointmentSchedule);
+    }
+
+    public void removeLockedDates(UUID scheduleId, UUID companyId, Set<LocalDate> dates) {
+        requiresNonNull("dates", dates);
+        requiresNonNull("companyId", companyId);
+
+        var appointmentSchedule = this.findAppointmentSchedule(scheduleId);
+        var lockedDates = this.buildLockedDates(dates);
+        appointmentSchedule.removeLockedDates(lockedDates, new CompanyId(companyId));
 
         appointmentSchedules.add(appointmentSchedule);
     }

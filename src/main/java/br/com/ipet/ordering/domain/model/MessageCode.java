@@ -59,6 +59,8 @@ public class MessageCode {
                 "appointment.schedule.cannot.be.activated.without.active.pet.transport";
         public static final String CANNOT_BE_ACTIVATED_WITHOUT_WORK_DAYS =
                 "appointment.schedule.cannot.be.activated.without.work.days";
+        public static final String CANNOT_REMOVE_LAST_WORK_DAY =
+                "appointment.schedule.cannot.remove.last.work.day";
     }
 
     public static final String ERROR_FIELD_CANNOT_BE_EMPTY = "error.field.cannot.be.empty";

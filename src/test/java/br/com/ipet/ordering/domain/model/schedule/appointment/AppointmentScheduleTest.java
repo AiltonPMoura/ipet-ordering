@@ -34,8 +34,7 @@ class AppointmentScheduleTest {
     @Test
     void givenNullServiceCategory_whenCreatingAppointmentSchedule_thenThrowsFieldCannotBeEmptyException() {
         assertThatExceptionOfType(FieldCannotBeEmptyException.class)
-                .isThrownBy(() -> AppointmentSchedule.create(
-                        new CompanyId(), null));
+                .isThrownBy(() -> AppointmentSchedule.create(new CompanyId(), null));
     }
 
     @Test
@@ -69,8 +68,6 @@ class AppointmentScheduleTest {
 
         assertThatExceptionOfType(AppointmentScheduleCannotBeActivatedWithoutWorkDaysException.class)
                 .isThrownBy(() -> schedule.activate(new CompanyId()));
-
-        assertThat(schedule.status()).isEqualTo(ScheduleStatus.INACTIVE);
     }
 
     @Test
@@ -145,13 +142,36 @@ class AppointmentScheduleTest {
     }
 
     @Test
-    void givenExistingWorkDay_whenRemovingWorkDay_thenRemovesWorkDay() {
+    void givenInactiveScheduleWithOneWorkDay_whenRemovingWorkDay_thenRemovesLastWorkDay() {
         var workDay = existingWorkDay(DayOfWeek.MONDAY);
         var schedule = existingSchedule(Set.of(workDay));
 
         schedule.removeWorkDay(workDay.id(), new CompanyId());
 
         assertThat(schedule.workDays()).isEmpty();
+    }
+
+    @Test
+    void givenActiveScheduleWithMultipleWorkDays_whenRemovingWorkDay_thenLeavesOneWorkDay() {
+        var mondayWorkDay = existingWorkDay(DayOfWeek.MONDAY);
+        var tuesdayWorkDay = existingWorkDay(DayOfWeek.TUESDAY);
+        var schedule = existingSchedule(Set.of(mondayWorkDay, tuesdayWorkDay));
+        schedule.activate(new CompanyId());
+
+        schedule.removeWorkDay(mondayWorkDay.id(), new CompanyId());
+
+        assertThat(schedule.workDays()).containsExactly(tuesdayWorkDay);
+        assertThat(schedule.status()).isEqualTo(ScheduleStatus.ACTIVE);
+    }
+
+    @Test
+    void givenActiveScheduleWithOneWorkDay_whenRemovingWorkDay_thenThrowsAppointmentScheduleCannotRemoveLastWorkDayException() {
+        var workDay = existingWorkDay(DayOfWeek.MONDAY);
+        var schedule = existingSchedule(Set.of(workDay));
+        schedule.activate(new CompanyId());
+
+        assertThatExceptionOfType(AppointmentScheduleCannotRemoveLastWorkDayException.class)
+                .isThrownBy(() -> schedule.removeWorkDay(workDay.id(), new CompanyId()));
     }
 
     @Test

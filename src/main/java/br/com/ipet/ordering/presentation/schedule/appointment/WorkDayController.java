@@ -28,19 +28,22 @@ public class WorkDayController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void create(@PathVariable UUID appointmentScheduleId, @RequestBody WorkDayInput input) {
-        appointmentScheduleApplicationService.addWorkDay(appointmentScheduleId, new CompanyId().value(), input);
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        appointmentScheduleApplicationService.addWorkDay(appointmentScheduleId, companyId, input);
     }
 
     @DeleteMapping("/{workDayId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID appointmentScheduleId, @PathVariable UUID workDayId) {
-        appointmentScheduleApplicationService.removeWorkDay(appointmentScheduleId, new CompanyId().value(), workDayId);
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        appointmentScheduleApplicationService.removeWorkDay(appointmentScheduleId, companyId, workDayId);
     }
 
     @PutMapping("/{workDayId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void update(@PathVariable UUID appointmentScheduleId, @PathVariable UUID workDayId, @RequestBody WorkDayInput input) {
-        appointmentScheduleApplicationService.updateWorkDay(appointmentScheduleId, new CompanyId().value(), workDayId, input);
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        appointmentScheduleApplicationService.changeWorkDay(appointmentScheduleId, companyId, workDayId, input);
     }
 
     @PutMapping("/{workDayId}/locked-times")
@@ -48,7 +51,8 @@ public class WorkDayController {
     public void changeLockedTime(@PathVariable UUID appointmentScheduleId,
                                  @PathVariable UUID workDayId,
                                  @RequestBody Set<LockedTimeInput> input) {
-        appointmentScheduleApplicationService.changeLockedTime(appointmentScheduleId, workDayId, new CompanyId().value(), input);
+        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        appointmentScheduleApplicationService.changeLockedTime(appointmentScheduleId, workDayId, companyId, input);
     }
 
 }
