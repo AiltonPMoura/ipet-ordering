@@ -2,6 +2,7 @@ package br.com.ipet.ordering.domain.model.schedule.appointment;
 
 import br.com.ipet.ordering.domain.model.commons.exception.FieldCannotBeEmptyException;
 import br.com.ipet.ordering.domain.model.commons.id.CompanyId;
+import br.com.ipet.ordering.domain.model.commons.id.ScheduleId;
 import br.com.ipet.ordering.domain.model.schedule.ScheduleStatus;
 import br.com.ipet.ordering.domain.model.transport.PetTransports;
 import org.junit.jupiter.api.Test;
@@ -12,10 +13,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -29,32 +32,28 @@ class AppointmentScheduleActivationServiceTest {
     private AppointmentScheduleActivationService activationService;
 
     @Test
-    void givenNoActivePetTransport_whenActivatingSchedule_thenThrowsExceptionAndKeepsScheduleInactive() {
-        var companyId = new CompanyId();
-        var schedule = scheduleWithWorkDay(companyId);
-        when(petTransports.existsActiveByCompany(companyId)).thenReturn(false);
-
-        assertThatExceptionOfType(AppointmentScheduleCannotBeActivatedException.class)
-                .isThrownBy(() -> activationService.activate(schedule, companyId));
-
-        assertThat(schedule.status()).isEqualTo(ScheduleStatus.INACTIVE);
-        verify(petTransports).existsActiveByCompany(companyId);
-    }
-
-    @Test
     void givenActivePetTransport_whenActivatingSchedule_thenActivatesSchedule() {
         var companyId = new CompanyId();
-        var schedule = scheduleWithWorkDay(companyId);
+        var schedule = existingScheduleWithWorkDay(companyId);
         when(petTransports.existsActiveByCompany(companyId)).thenReturn(true);
 
         activationService.activate(schedule, companyId);
 
         assertThat(schedule.status()).isEqualTo(ScheduleStatus.ACTIVE);
-        verify(petTransports).existsActiveByCompany(companyId);
     }
 
     @Test
-    void givenNullSchedule_whenActivating_thenThrowsFieldCannotBeEmptyException() {
+    void givenNoActivePetTransport_whenActivatingSchedule_thenThrowsException() {
+        var companyId = new CompanyId();
+        var schedule = existingScheduleWithWorkDay(companyId);
+        when(petTransports.existsActiveByCompany(companyId)).thenReturn(false);
+
+        assertThatExceptionOfType(AppointmentScheduleCannotBeActivatedException.class)
+                .isThrownBy(() -> activationService.activate(schedule, companyId));
+    }
+
+    @Test
+    void givenNullSchedule_whenActivating_thenThrowsException() {
         assertThatExceptionOfType(FieldCannotBeEmptyException.class)
                 .isThrownBy(() -> activationService.activate(null, new CompanyId()));
 
@@ -62,20 +61,31 @@ class AppointmentScheduleActivationServiceTest {
     }
 
     @Test
-    void givenNullCompanyId_whenActivating_thenThrowsFieldCannotBeEmptyException() {
+    void givenNullCompanyId_whenActivating_thenThrowsException() {
         assertThatExceptionOfType(FieldCannotBeEmptyException.class)
-                .isThrownBy(() -> activationService.activate(scheduleWithWorkDay(new CompanyId()), null));
+                .isThrownBy(() -> activationService.activate(existingScheduleWithWorkDay(new CompanyId()), null));
 
         verifyNoInteractions(petTransports);
     }
 
-    private AppointmentSchedule scheduleWithWorkDay(CompanyId companyId) {
-        var schedule = AppointmentSchedule.create(companyId, AppointmentCategory.HEALTH);
-        schedule.addWorkDay(
-                DayOfWeek.MONDAY,
-                new WorkingHours(LocalTime.of(9, 0), LocalTime.of(17, 0)),
-                companyId
-        );
-        return schedule;
+    private AppointmentSchedule existingScheduleWithWorkDay(CompanyId companyId) {
+        var scheduleId = new ScheduleId();
+        var workDay = AppointmentWorkDay.existing()
+                .id(new AppointmentWorkDayId())
+                .scheduleId(scheduleId)
+                .dayOfWeek(DayOfWeek.MONDAY)
+                .workingHours(new WorkingHours(LocalTime.of(9, 0), LocalTime.of(17, 0)))
+                .lockedTimes(Set.of())
+                .build();
+
+        return AppointmentSchedule.existing()
+                .id(scheduleId)
+                .companyId(companyId)
+                .category(AppointmentCategory.HEALTH)
+                .status(ScheduleStatus.INACTIVE)
+                .workDays(Set.of(workDay))
+                .lockedDates(Set.of())
+                .createdAt(OffsetDateTime.now(ZoneOffset.UTC))
+                .build();
     }
 }

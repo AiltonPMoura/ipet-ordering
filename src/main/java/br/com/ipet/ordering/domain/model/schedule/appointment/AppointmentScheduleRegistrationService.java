@@ -7,6 +7,8 @@ import br.com.ipet.ordering.domain.model.schedule.ScheduleAlreadyExistsException
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import static br.com.ipet.ordering.domain.model.FieldValidator.requiresNonNull;
+
 @RequiredArgsConstructor
 @Service
 public class AppointmentScheduleRegistrationService {
@@ -15,6 +17,9 @@ public class AppointmentScheduleRegistrationService {
     private final Companies companies;
 
     public AppointmentSchedule register(CompanyId companyId, AppointmentCategory category) {
+        requiresNonNull("companyId", companyId);
+        requiresNonNull("category", category);
+
         if (!companies.exists(companyId))
             throw new CompanyNotFoundException(companyId.toString());
 

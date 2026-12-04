@@ -32,17 +32,15 @@ public class AppointmentSchedule
     private Set<AppointmentWorkDay> workDays;
 
     static AppointmentSchedule create(CompanyId companyId, AppointmentCategory category) {
-        return new AppointmentSchedule(new ScheduleId(), companyId, category,
-                ScheduleStatus.INACTIVE, new HashSet<>(),
-                OffsetDateTime.now(ZoneOffset.UTC),
-                new HashSet<>());
+        return new AppointmentSchedule(new ScheduleId(), companyId, category, ScheduleStatus.INACTIVE,
+                new HashSet<>(), new HashSet<>(),
+                OffsetDateTime.now(ZoneOffset.UTC));
     }
 
     @Builder(builderClassName = "ExistingAppointmentScheduledBuilder", builderMethodName = "existing")
-    public AppointmentSchedule(ScheduleId id, CompanyId companyId, AppointmentCategory category,
-                               ScheduleStatus status, Set<LockedDate> lockedDates,
-                               OffsetDateTime createdAt,
-                               Set<AppointmentWorkDay> workDays) {
+    public AppointmentSchedule(ScheduleId id, CompanyId companyId, AppointmentCategory category, ScheduleStatus status,
+                               Set<LockedDate> lockedDates, Set<AppointmentWorkDay> workDays,
+                               OffsetDateTime createdAt) {
         super(id, companyId, status, lockedDates, createdAt);
         this.setCategory(category);
         this.setWorkDays(workDays);
@@ -65,9 +63,9 @@ public class AppointmentSchedule
         requiresNonNull("companyId", companyId);
 
         //this.verifyBelongToCompany(companyId);
+        this.verifyCanRemoveWorkDay();
 
         var workingDay = this.findWorkDay(appointmentWorkDayId);
-        this.verifyCanRemoveWorkDay();
         this.workDays.remove(workingDay);
     }
 
