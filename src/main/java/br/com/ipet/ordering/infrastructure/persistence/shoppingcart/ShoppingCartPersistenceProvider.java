@@ -27,7 +27,7 @@ public class ShoppingCartPersistenceProvider implements ShoppingCarts {
     @Override
     @Transactional(readOnly = true)
     public boolean existsByCustomer(CustomerId customerId) {
-        return shoppingCartRepository.existsByCustomerId(customerId.value());
+        return shoppingCartRepository.existsByCustomer_Id(customerId.value());
     }
 
     @Override

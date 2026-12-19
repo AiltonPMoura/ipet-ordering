@@ -58,7 +58,7 @@ public class AppointmentScheduleQueryServiceImpl implements AppointmentScheduleQ
 
     @Override
     public AppointmentScheduleDetailOutput findByCompanyId(UUID companyId) {
-        var appointmentSchedulePersistence = repository.findByCompanyId(companyId).orElseThrow(() -> new ScheduleNotFoundException(""));
+        var appointmentSchedulePersistence = repository.findByCompany_Id(companyId).orElseThrow(() -> new ScheduleNotFoundException(""));
         return mapper.convert(appointmentSchedulePersistence, AppointmentScheduleDetailOutput.class);
     }
 
@@ -81,7 +81,7 @@ public class AppointmentScheduleQueryServiceImpl implements AppointmentScheduleQ
         var currentTime = LocalTime.now(zoneId);
         var nowOffset = LocalDateTime.now(zoneId);
 
-        var schedule = repository.findByCompanyIdAndStatus(companyId, ScheduleStatus.ACTIVE.name());
+        var schedule = repository.findByCompany_IdAndStatus(companyId, ScheduleStatus.ACTIVE.name());
         var existsPetTransports = petTransportRepository.existsActiveByCompanyId(companyId);
         long totalServiceDurationMinutes = this.calculateTotalServiceDurationInMinutes(companyId, filter.petServices());
 

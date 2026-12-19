@@ -26,7 +26,7 @@ public class AppointmentScheduleController {
 
     @PostMapping
     public ResponseEntity<Void> create(@RequestBody AppointmentScheduleInput input) {
-        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var companyId = UUID.fromString("01a28fe9-9ee2-723b-a98a-22a0ad56fd06");
         var appointmentScheduleId = applicationService.create(input, companyId);
 
         var url = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -40,28 +40,28 @@ public class AppointmentScheduleController {
     @PostMapping("/{appointmentScheduleId}/locked-dates")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addLockedDates(@PathVariable UUID appointmentScheduleId, @RequestBody Set<LocalDate> lockedDates) {
-        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var companyId = UUID.fromString("01a28fe9-9ee2-723b-a98a-22a0ad56fd06");
         applicationService.addLockedDates(appointmentScheduleId, companyId, lockedDates);
     }
 
     @DeleteMapping("/{appointmentScheduleId}/locked-dates")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeLockedDates(@PathVariable UUID appointmentScheduleId, @RequestBody Set<LocalDate> lockedDates) {
-        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var companyId = UUID.fromString("01a28fe9-9ee2-723b-a98a-22a0ad56fd06");
         applicationService.removeLockedDates(appointmentScheduleId, companyId, lockedDates);
     }
 
     @PostMapping("/{appointmentScheduleId}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void activate(@PathVariable UUID appointmentScheduleId) {
-        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var companyId = UUID.fromString("01a28fe9-9ee2-723b-a98a-22a0ad56fd06");
         applicationService.activate(appointmentScheduleId, companyId);
     }
 
     @PostMapping("/{appointmentScheduleId}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivate(@PathVariable UUID appointmentScheduleId) {
-        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var companyId = UUID.fromString("01a28fe9-9ee2-723b-a98a-22a0ad56fd06");
         applicationService.deactivate(appointmentScheduleId, companyId);
     }
 
@@ -72,7 +72,7 @@ public class AppointmentScheduleController {
 
     @PostMapping("/availability")
     public ScheduleAvailabilityOutput findScheduleAvailability(@RequestBody AppointmentScheduleAvailabilityFilter filter) {
-        var companyId = UUID.fromString("01a1848b-77ee-7198-b159-11541ac98112");
+        var companyId = UUID.fromString("01a28fe9-9ee2-723b-a98a-22a0ad56fd06");
         return queryService.findScheduleAvailability(companyId, filter);
     }
 

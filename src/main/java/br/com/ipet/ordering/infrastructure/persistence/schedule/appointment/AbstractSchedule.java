@@ -6,20 +6,20 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MappedSuperclass;
 import lombok.*;
-import lombok.experimental.SuperBuilder;
+import org.springframework.data.domain.AbstractAggregateRoot;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.UUID;
 
 @Getter
 @Setter
-@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString(of = "id")
 @MappedSuperclass
-public class AbstractSchedule {
+public class AbstractSchedule extends AbstractAggregateRoot<AbstractSchedule> {
 
     @Id
     @EqualsAndHashCode.Include
@@ -37,6 +37,16 @@ public class AbstractSchedule {
 
     public UUID getCompanyId() {
         return company.getId();
+    }
+
+    public Collection<Object> getEvents() {
+        return super.domainEvents();
+    }
+
+    public void addEvents(Collection<Object> events) {
+        if (events != null)
+            for (Object event : events)
+                this.registerEvent(event);
     }
 
 }

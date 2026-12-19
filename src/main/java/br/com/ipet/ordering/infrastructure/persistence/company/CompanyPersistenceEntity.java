@@ -1,25 +1,21 @@
 package br.com.ipet.ordering.infrastructure.persistence.company;
 
 import br.com.ipet.ordering.infrastructure.persistence.commons.AddressEmbeddable;
-import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString(of = "id")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString(of = "id")
 @Entity
 @Table(name = "company")
 public class CompanyPersistenceEntity {
@@ -28,19 +24,10 @@ public class CompanyPersistenceEntity {
     @EqualsAndHashCode.Include
     private UUID id;
 
-    @Column(name = "company_name")
     private String companyName;
-
-    @Column
     private String document;
-
-    @Column
     private String phone;
-
-    @Column
     private String email;
-
-    @Column
     private OffsetDateTime registeredAt;
 
     @Embedded

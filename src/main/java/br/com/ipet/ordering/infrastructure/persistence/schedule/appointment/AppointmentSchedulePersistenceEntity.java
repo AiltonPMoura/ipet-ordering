@@ -8,13 +8,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -24,7 +24,6 @@ import java.util.Set;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@SuperBuilder
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @ToString(callSuper = true)
 @Entity
@@ -39,12 +38,8 @@ public class AppointmentSchedulePersistenceEntity extends AbstractSchedule {
     @Column(name = "date")
     private Set<LocalDate> lockedDates = new HashSet<>();
 
-    @OneToMany(mappedBy = "appointmentSchedule", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "appointmentSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Setter(AccessLevel.NONE)
     private Set<AppointmentWorkDayPersistenceEntity> workDays = new HashSet<>();
-
-    public void setWorkDays(Set<AppointmentWorkDayPersistenceEntity> workDays) {
-        workDays.forEach(workDay -> workDay.setAppointmentSchedule(this));
-        this.workDays = workDays;
-    }
 
 }

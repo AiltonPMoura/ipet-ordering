@@ -10,9 +10,9 @@ public interface AppointmentSchedulePersistenceRepository
         extends JpaRepository<AppointmentSchedulePersistenceEntity, UUID>,
         JpaSpecificationExecutor<AppointmentSchedulePersistenceEntity> {
 
-    boolean existsByCompanyId(UUID companyId);
+    boolean existsByCompany_Id(UUID companyId);
 
-    Optional<AppointmentSchedulePersistenceEntity> findByCompanyId(UUID companyId);
+    Optional<AppointmentSchedulePersistenceEntity> findByCompany_Id(UUID companyId);
 
-    Optional<AppointmentSchedulePersistenceEntity> findByCompanyIdAndStatus(UUID companyId, String status);
+    Optional<AppointmentSchedulePersistenceEntity> findByCompany_IdAndStatus(UUID companyId, String status);
 }
