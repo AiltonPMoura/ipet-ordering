@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -37,50 +36,19 @@ public class AppointmentSchedulePersistenceMapper {
 
     private void mergeWorkDays(AppointmentSchedulePersistenceEntity appointmentSchedulePersistence,
                                AppointmentSchedule appointmentSchedule) {
-        var workDaysPersistence = appointmentSchedulePersistence.getWorkDays();
         var workDays = appointmentSchedule.workDays();
 
-        if (workDaysPersistence.isEmpty()) {
-            this.addNewWorkDays(workDaysPersistence, workDays, appointmentSchedulePersistence);
-        } else {
-            this.removeMissingWorkDays(workDaysPersistence, workDays);
-            this.updateWorkDays(workDaysPersistence, workDays, appointmentSchedulePersistence);
-        }
-    }
+        appointmentSchedulePersistence.removeMissingWorkDays(workDays.stream()
+                .map(workDay -> workDay.id().value())
+                .collect(Collectors.toSet()));
 
-    private void addNewWorkDays(Set<AppointmentWorkDayPersistenceEntity> workDaysPersistence,
-                                Set<AppointmentWorkDay> workDays,
-                                AppointmentSchedulePersistenceEntity appointmentSchedulePersistence) {
-        workDays.forEach(workDay -> {
-            var workDayPersistence = this.fromDomainWorkDay(workDay);
-            workDayPersistence.setAppointmentSchedule(appointmentSchedulePersistence);
-            workDaysPersistence.add(workDayPersistence);
-        });
-    }
-
-    private void updateWorkDays(Set<AppointmentWorkDayPersistenceEntity> workDaysPersistence,
-                                Set<AppointmentWorkDay> workDays,
-                                AppointmentSchedulePersistenceEntity appointmentSchedulePersistence) {
-        var workDaysPersistenceMap = workDaysPersistence.stream()
+        var workDaysPersistenceMap = appointmentSchedulePersistence.getWorkDays().stream()
                 .collect(Collectors.toMap(AppointmentWorkDayPersistenceEntity::getId, workDayPersistence -> workDayPersistence));
 
-        workDays.forEach(workDay -> {
-            var workDayPersistence = Optional.ofNullable(workDaysPersistenceMap.get(workDay.id().value()))
-                    .map(persistence -> this.mergeWorkDay(persistence, workDay))
-                    .orElseGet(() -> this.fromDomainWorkDay(workDay));
-
-            workDayPersistence.setAppointmentSchedule(appointmentSchedulePersistence);
-            workDaysPersistence.add(workDayPersistence);
-        });
-    }
-
-    private void removeMissingWorkDays(Set<AppointmentWorkDayPersistenceEntity> workDaysPersistence,
-                                      Set<AppointmentWorkDay> workDays) {
-        var workDayIds = workDays.stream()
-                .map(workDay -> workDay.id().value())
-                .collect(Collectors.toSet());
-
-        workDaysPersistence.removeIf(workDay -> !workDayIds.contains(workDay.getId()));
+        workDays.forEach(workDay -> Optional.ofNullable(workDaysPersistenceMap.get(workDay.id().value()))
+                .ifPresentOrElse(persistence -> this.mergeWorkDay(persistence, workDay),
+                        () -> appointmentSchedulePersistence.addWorkDay(this.fromDomainWorkDay(workDay))
+                ));
     }
 
     private AppointmentWorkDayPersistenceEntity fromDomainWorkDay(AppointmentWorkDay appointmentWorkDay) {
@@ -108,9 +76,7 @@ public class AppointmentSchedulePersistenceMapper {
                 .collect(Collectors.toSet()));
     }
 
-    private void mergeLockedTimes(AppointmentWorkDayPersistenceEntity workDayPersistence,
-                                  AppointmentWorkDay appointmentWorkDay) {
-
+    private void mergeLockedTimes(AppointmentWorkDayPersistenceEntity workDayPersistence, AppointmentWorkDay appointmentWorkDay) {
         var persistenceLockedTimes = workDayPersistence.getLockedTimeSlots();
 
         persistenceLockedTimes.clear();

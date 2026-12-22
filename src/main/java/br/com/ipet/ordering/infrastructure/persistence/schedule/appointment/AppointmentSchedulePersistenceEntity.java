@@ -19,6 +19,7 @@ import lombok.ToString;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -41,5 +42,14 @@ public class AppointmentSchedulePersistenceEntity extends AbstractSchedule {
     @OneToMany(mappedBy = "appointmentSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
     @Setter(AccessLevel.NONE)
     private Set<AppointmentWorkDayPersistenceEntity> workDays = new HashSet<>();
+
+    public void addWorkDay(AppointmentWorkDayPersistenceEntity workDay) {
+        workDay.setAppointmentSchedule(this);
+        this.workDays.add(workDay);
+    }
+
+    public void removeMissingWorkDays(Set<UUID> workDayIds) {
+        this.workDays.removeIf(workDay -> !workDayIds.contains(workDay.getId()));
+    }
 
 }
